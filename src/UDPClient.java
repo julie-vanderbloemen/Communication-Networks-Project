@@ -6,7 +6,6 @@ import java.nio.ByteBuffer;
 public class UDPClient {
     private final int udpPort = 12000;
     private final int delay = 2;
-    private boolean found;
     private int result;
     private String serverIP;
 
@@ -14,7 +13,7 @@ public class UDPClient {
     public UDPClient(String host)
     {
         serverIP = host;
-        found = false;
+        result = 0; //0 is not a valid returned value
     }
 
     public void find() {
@@ -22,11 +21,12 @@ public class UDPClient {
             DatagramSocket socket = new DatagramSocket();   // any free local port
             socket.setSoTimeout(delay);
 
-            while (!found) {
+            while (result == 0) {
                 String letters = "aaa";
                 byte[] data = letters.getBytes();
 
                 DatagramPacket packet = new DatagramPacket(data, data.length, InetAddress.getByName(serverIP), udpPort);
+                // add debug here
                 socket.send(packet);
 
                 byte[] buffer = new byte[512];
@@ -41,6 +41,7 @@ public class UDPClient {
         } catch (Exception e)
         {
             e.printStackTrace();
+            find(); //is this valid?
         }
     }
 
