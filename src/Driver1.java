@@ -12,7 +12,7 @@ public class Driver1 {
         }
 
         UDPClient udpClient = new UDPClient(host);
-        TCPServer tcpServer = new TCPServer(host);
+        TCPServer tcpServer = new TCPServer();
 
         ExecutorService executorService = Executors.newCachedThreadPool();
         executorService.execute(udpClient);
