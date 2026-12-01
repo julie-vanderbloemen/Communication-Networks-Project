@@ -1,3 +1,6 @@
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
 public class Driver1 {
     public static void main(String[] args) {
         String host; //client and server need to be built out of if statement
@@ -7,10 +10,15 @@ public class Driver1 {
             //Julie's 11/30 IP address
             host= "192.168.4.61";
         }
+
         UDPClient udpClient = new UDPClient(host);
         TCPServer tcpServer = new TCPServer(host);
 
-        udpClient.find();
+        ExecutorService executorService = Executors.newCachedThreadPool();
+        executorService.execute(udpClient);
+        executorService.execute(tcpServer);
+
         System.out.print(udpClient.getResult());
+        executorService.shutdown();
     }
 }
