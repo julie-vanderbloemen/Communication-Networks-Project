@@ -25,7 +25,7 @@ public class Driver1 {
             //could throw InterruptedException or
             tcpServer.foundResult(); //stop loop in tcp thread
         } catch (ExecutionException | InterruptedException e) {
-            e.printStackTrace();
+            System.err.println("Could not receive results from UDP client");
         } finally {
             executorService.shutdown(); //stop all threads
         }
