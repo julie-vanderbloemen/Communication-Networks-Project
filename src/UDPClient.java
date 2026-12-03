@@ -5,50 +5,58 @@ import java.nio.ByteBuffer;
 import java.util.Random;
 
 public class UDPClient implements Runnable{
-    private final int udpPort = 12000;
-    private final int delay = 2;
-    private int result;
-    private String serverIP;
+    private final int UDP_PORT = 12000;
+    private final int DELAY = 1000;
+    private volatile int result;
+    private final String serverIP;
+    private boolean found;
 
 
     public UDPClient(String host)
     {
         serverIP = host;
-        result = 0; //0 is not a valid returned value
+        found = false; //0 is not a valid returned value
     }
 
     public void run() {
-        try {
-            DatagramSocket socket = new DatagramSocket();   // any free local port
-            socket.setSoTimeout(delay);
+        try (DatagramSocket socket = new DatagramSocket()){ // any free local port
+            socket.setSoTimeout(DELAY);
 
-            while (result == 0) {
-                String letters = random3Letters();
-                byte[] data = letters.getBytes();
+            while (found) {
+                byte[] data = random3Letters().getBytes();
 
-                DatagramPacket packet = new DatagramPacket(data, data.length, InetAddress.getByName(serverIP), udpPort);
+                DatagramPacket packet = new DatagramPacket(data, data.length, InetAddress.getByName(serverIP), UDP_PORT);
                 // add debug here
                 socket.send(packet);
 
                 byte[] buffer = new byte[32];
                 DatagramPacket reply = new DatagramPacket(buffer, buffer.length);
-                socket.receive(reply);
-
-                result = ByteBuffer.wrap(buffer).getInt();
+                try {
+                    socket.receive(reply);  // if no reply found throws SocketTimeoutException
+                    result = ByteBuffer.wrap(buffer).getInt(); //if not 4 bits for int, throws BufferUnderflowException
+                    found = true;
+                }
+                catch (Exception e)
+                {
+                    //not found yet, loop and repeat
+                    run();
+                }
             }
-
-            socket.close();
-
         } catch (Exception e)
         {
             e.printStackTrace();
-            run(); //is this valid?
         }
+        //socket.close() is implied
     }
 
     public int getResult()
     {
         return result;
+    }
+
+    public boolean getFound()
+    {
+        return found;
     }
 
     private String random3Letters()

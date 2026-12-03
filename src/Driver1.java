@@ -18,7 +18,12 @@ public class Driver1 {
         executorService.execute(udpClient);
         executorService.execute(tcpServer);
 
-        System.out.print(udpClient.getResult());
-        executorService.shutdown();
+        while(!udpClient.getFound()){ //wait until its found
+            //change is on a different thread
+        }
+
+        tcpServer.foundResult(); //stop loop in tcp thread
+        System.out.print(udpClient.getResult()); //display results
+        executorService.shutdown(); //stop all threads
     }
 }

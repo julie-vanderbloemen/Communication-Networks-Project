@@ -5,20 +5,24 @@ import java.net.ServerSocket;
 import java.net.Socket;
 
 public class TCPServer implements Runnable{
-    private final int tcpPort = 12001;
+    private final int TCP_PORT = 12001;
     private ObjectInputStream input;
     private ObjectOutputStream output;
     private ServerSocket server;
     private Socket connection;
+    private boolean found;
 
-    public TCPServer() {}
+    public TCPServer()
+    {
+        found = false;
+    }
 
     public void run()
     {
         try {
-            server = new ServerSocket(tcpPort, 100);
+            server = new ServerSocket(TCP_PORT, 100);
 
-            while (true)
+            while (!found)
             {
                 try
                 {
@@ -33,7 +37,7 @@ public class TCPServer implements Runnable{
                     // set up input stream for objects
                     input = new ObjectInputStream(connection.getInputStream());
 
-                    String inputMessage = "";
+                    String inputMessage;
                     do // process messages sent from client
                     {
                         inputMessage = (String) input.readObject(); // read new message
@@ -42,12 +46,12 @@ public class TCPServer implements Runnable{
                     // process connection
                     try // send object to client
                     {
-                        output.writeObject(validateAndCompute("aaa"));
+                        output.writeObject(validateAndCompute(inputMessage));
                         output.flush(); // flush output to client
                     }
                     catch (Exception e)
                     {
-
+                        e.printStackTrace();
                     }
 
                 }
@@ -60,9 +64,9 @@ public class TCPServer implements Runnable{
                         input.close(); // close input stream
                         connection.close(); // close socket
                     }
-                    catch (IOException ioException)
+                    catch (IOException e)
                     {
-                        ioException.printStackTrace();
+                        e.printStackTrace();
                     }
 
                 }
@@ -70,13 +74,18 @@ public class TCPServer implements Runnable{
         }
         catch (Exception e)
         {
-
+            e.printStackTrace();
         }
+    }
+
+    public void foundResult()
+    {
+        found = true;
     }
 
     private String validateAndCompute(String letters)
     {
-        if (letters.contains("aeiuo"))
+        if (letters.matches(".*[aeiou].*"))
         {
             return "0";
         }
