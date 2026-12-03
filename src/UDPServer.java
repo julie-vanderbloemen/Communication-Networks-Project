@@ -1,29 +1,68 @@
+import java.io.IOException;
 import java.net.DatagramPacket;
+import java.net.DatagramSocket;
 import java.net.InetAddress;
+import java.net.SocketException;
 
 public class UDPServer {
 
-    String message;
-    public UDPServer (String address) {
+    private int udpPort = 12000; //port number for connection
+    private DatagramSocket socket; // to connect to client
+    String message; //three letter message being sent over the connection
+    String ipAddress;
 
-    }
-
-    //receives message from udp client
-    private String receive() {
-        //stores and returns letters from client
-        return message;
-    }
-
-
-    //sends message to tcp client
-    private void send () {
+    public UDPServer (String host) {
+        //create DatagramSocket
+        ipAddress = host;
         try {
-            System.out.println("sending packet containing " + message);
+            socket = new DatagramSocket(udpPort);
+        }
+        catch (SocketException socketException) {
+            socketException.printStackTrace();
+            System.exit(1);
+        }
+    }
+
+    //waiting for packets
+    public void waitForPackets() {
+        while(true) {
+            try {
+                byte[] data = message.getBytes();
+                DatagramPacket receivePacket = new DatagramPacket(data, data.length);
+
+                socket.receive(receivePacket);
+
+                sendPacketToUdpClient(receivePacket);
+
+            } catch (IOException ioException){
+                System.out.println("IOExcepton" );
+                ioException.printStackTrace();
+            }
+        }
+    }
+
+    private void sendPacketToUdpClient (DatagramPacket packetReceived) {
+        try
+        {
 
             byte[] data = message.getBytes();
 
-            DatagramPacket sendPacket = DatagramPacket(data, data.length, InetAddress.getByName(), 1200);
+            //creating packet to send
+            DatagramPacket sendPacket = DatagramPacket(
+                    data, data.length,
+                    InetAddress.getByName(), udpPort);
+
+            //sending packet
+            socket.send(sendPacket);
+            System.out.println("packet sent to udp client: " + message); //for debugging
         }
+             catch (IOException ioException) {
+                 System.out.println("ioException");
+             }
+
+    }
+
+    private void sentPacketToTcpClient() {
 
     }
 
@@ -36,8 +75,15 @@ public class UDPServer {
             sum += values[i];
         }
     }
+
+
+    public String getMessage () {
+        return message;
+    }
+
+
     //if value != 0
-        // send value back to udp client
+        // send value back to UDP client
     //else
         //do nothing
 

@@ -1,5 +1,10 @@
 public class TCPClient {
+    private String ipAddress;
 
+    public TCPClient(String host) {
+        ipAddress = host;
+
+    }
     //sends 3 letter message to tcp server
     private void sendTCP() {
 
