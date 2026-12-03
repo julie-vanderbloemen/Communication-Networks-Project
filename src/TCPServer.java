@@ -5,78 +5,86 @@ import java.net.ServerSocket;
 import java.net.Socket;
 
 public class TCPServer implements Runnable{
-    private final int tcpPort = 12001;
+    private final int TCP_PORT = 12001;
+    private final int DELAY = 100;
     private ObjectInputStream input;
     private ObjectOutputStream output;
-    private ServerSocket server;
     private Socket connection;
+    private volatile boolean found;
 
-    public TCPServer() {}
+    public TCPServer()
+    {
+        found = false;
+    }
 
     public void run()
     {
-        try {
-            server = new ServerSocket(tcpPort, 100);
-
-            while (true)
-            {
+        try (ServerSocket server = new ServerSocket(TCP_PORT, 100))
+        {
+            server.setSoTimeout(DELAY);
+            while (!found) {
                 try
                 {
-                    // wait for a connection
-                    connection = server.accept(); // allow server to accept connection
+                    connection = server.accept();  // wait for a connection for DELAY ms
 
-                    // get input & output streams
-                    // set up output stream for objects
+                    // set up input & output stream for objects
                     output = new ObjectOutputStream(connection.getOutputStream());
                     output.flush(); // flush output buffer to send header information
-
-                    // set up input stream for objects
                     input = new ObjectInputStream(connection.getInputStream());
 
-                    String inputMessage = "";
+                    String inputMessage;
                     do // process messages sent from client
                     {
-                        inputMessage = (String) input.readObject(); // read new message
+                        try
+                        {
+                            inputMessage = (String) input.readObject(); // read new message
+                        }
+                        catch (ClassNotFoundException e) //input not a string
+                        {
+                            inputMessage = ""; //ensure loops
+                        }
                     } while (inputMessage.isEmpty());
 
                     // process connection
                     try // send object to client
                     {
-                        output.writeObject(validateAndCompute("aaa"));
+                        output.writeObject(validateAndCompute(inputMessage));
                         output.flush(); // flush output to client
-                    }
-                    catch (Exception e)
-                    {
-
+                    } catch (Exception e) {
+                        System.err.println("Could not send TCP message to client");
                     }
 
+                } catch (IOException e) {
+                    System.err.println("Could not send receive TCP message from client");
+                    found = false;
                 }
-                finally
-                {
+                finally {
                     //  close connection
-                    try
-                    {
+                    try {
                         output.close(); // close output stream
                         input.close(); // close input stream
                         connection.close(); // close socket
-                    }
-                    catch (IOException ioException)
-                    {
-                        ioException.printStackTrace();
+                    } catch (IOException e) {
+                        System.err.println("Could not close TCP Server connection");
                     }
 
                 }
             }
         }
-        catch (Exception e)
-        {
-
+        catch (IOException e) {
+            System.err.println("Could not create TCP Server socket");
         }
+
+    }
+
+    public void foundResult()
+    {
+        found = true;
     }
 
     private String validateAndCompute(String letters)
     {
-        if (letters.contains("aeiuo"))
+        if (letters.matches(".*[aeiou].*"))
         {
             return "0";
         }
