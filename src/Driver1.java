@@ -1,5 +1,7 @@
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 public class Driver1 {
     public static void main(String[] args) {
@@ -15,15 +17,17 @@ public class Driver1 {
         TCPServer tcpServer = new TCPServer();
 
         ExecutorService executorService = Executors.newCachedThreadPool();
-        executorService.execute(udpClient);
         executorService.execute(tcpServer);
 
-        while(!udpClient.getFound()){ //wait until its found
-            //change is on a different thread
+        Future<Integer> result = executorService.submit(udpClient);
+        try{
+            System.out.print(result.get()); //display results
+            //could throw InterruptedException or
+            tcpServer.foundResult(); //stop loop in tcp thread
+        } catch (ExecutionException | InterruptedException e) {
+            e.printStackTrace();
+        } finally {
+            executorService.shutdown(); //stop all threads
         }
-
-        tcpServer.foundResult(); //stop loop in tcp thread
-        System.out.print(udpClient.getResult()); //display results
-        executorService.shutdown(); //stop all threads
     }
 }

@@ -10,7 +10,7 @@ public class TCPServer implements Runnable{
     private ObjectOutputStream output;
     private ServerSocket server;
     private Socket connection;
-    private boolean found;
+    private volatile boolean found;
 
     public TCPServer()
     {

@@ -3,26 +3,27 @@ import java.net.DatagramSocket;
 import java.net.InetAddress;
 import java.nio.ByteBuffer;
 import java.util.Random;
+import java.util.concurrent.Callable;
 
-public class UDPClient implements Runnable{
+public class UDPClient implements Callable <Integer> {
     private final int UDP_PORT = 12000;
     private final int DELAY = 1000;
     private volatile int result;
     private final String serverIP;
-    private boolean found;
+    private volatile boolean found;
 
 
     public UDPClient(String host)
     {
         serverIP = host;
-        found = false; //0 is not a valid returned value
+        found = false;
     }
 
-    public void run() {
+    public Integer call() {
         try (DatagramSocket socket = new DatagramSocket()){ // any free local port
             socket.setSoTimeout(DELAY);
 
-            while (found) {
+            while (!found) {
                 byte[] data = random3Letters().getBytes();
 
                 DatagramPacket packet = new DatagramPacket(data, data.length, InetAddress.getByName(serverIP), UDP_PORT);
@@ -33,13 +34,15 @@ public class UDPClient implements Runnable{
                 DatagramPacket reply = new DatagramPacket(buffer, buffer.length);
                 try {
                     socket.receive(reply);  // if no reply found throws SocketTimeoutException
-                    result = ByteBuffer.wrap(buffer).getInt(); //if not 4 bits for int, throws BufferUnderflowException
                     found = true;
+                    if (reply.getLength() >= 4) {
+                        return ByteBuffer.wrap(buffer).getInt();   // done
+                    }
                 }
                 catch (Exception e)
                 {
-                    //not found yet, loop and repeat
-                    run();
+                    //not found yet, ensure loop and repeat
+                    found = false;
                 }
             }
         } catch (Exception e)
@@ -47,16 +50,7 @@ public class UDPClient implements Runnable{
             e.printStackTrace();
         }
         //socket.close() is implied
-    }
-
-    public int getResult()
-    {
-        return result;
-    }
-
-    public boolean getFound()
-    {
-        return found;
+        return 0;
     }
 
     private String random3Letters()
