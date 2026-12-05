@@ -1,3 +1,9 @@
+import java.net.DatagramPacket;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.LinkedBlockingDeque;
+
 public class Driver2 {
     public static void main (String[] args) {
 
@@ -9,10 +15,17 @@ public class Driver2 {
             host = "192.168.4.91"; //Josephine's ip address 12/3 at apartment
         }
 
-        UDPServer udpServer = new UDPServer(host);
-        udpServer.waitForPackets(); //runs UDP server
-        udpServer.close();
+        BlockingQueue<DatagramPacket> queue = new LinkedBlockingDeque<>();
+        UDPServer udpServer = new UDPServer(queue);
+        TCPClient tcpClient = new TCPClient(host, queue, udpServer.getUdpSocket());
 
-        //TCP client created in UDP server class
+        ExecutorService executorService = Executors.newFixedThreadPool(2);
+
+        executorService.execute(udpServer);
+        executorService.execute(tcpClient);
+
+
+        udpServer.run(); //runs UDP server
+        udpServer.close();
     }
 }

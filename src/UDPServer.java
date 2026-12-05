@@ -1,24 +1,21 @@
 import java.io.IOException;
 import java.net.*;
+import java.util.concurrent.BlockingQueue;
 
-public class UDPServer {
+public class UDPServer implements Runnable {
 
     private final int UDP_PORT = 12000; //port number for connection
     private DatagramSocket udpSocket; // to connect to client
     private String message; //three letter message being sent over the connection
-    private final String IP_ADDRESS;
+    private BlockingQueue<DatagramPacket> queue;
     private TCPClient tcpClient;
 
-    public UDPServer (String host) {
-        //create DatagramSocket
-        IP_ADDRESS = host;
+    public UDPServer (BlockingQueue<DatagramPacket> queue) {
+        this.queue = queue;
 
         try {
             udpSocket = new DatagramSocket(UDP_PORT);
             System.out.println("UDP Server started with port: " + UDP_PORT);
-
-            tcpClient = new TCPClient(IP_ADDRESS);
-            tcpClient.runClient(message);
         }
         catch (SocketException socketException) {
             socketException.printStackTrace();
@@ -26,34 +23,34 @@ public class UDPServer {
         }
     }
 
-    //waiting for packets
-    public void waitForPackets() {
-            try {
+    public DatagramSocket getUdpSocket() {
+        return udpSocket;
+    }
+
+    @Override
+    public void run() {
+        try {
+            while(true) {
                 byte[] data = new byte [1024]; //maybe need to change byte size
                 DatagramPacket receivePacket = new DatagramPacket(data, data.length);
 
                 udpSocket.receive(receivePacket);
+                queue.put(receivePacket);
+                tcpClient.run();
 
-                message = new String( receivePacket.getData(), 0, receivePacket.getLength());
-                System.out.println("UDP received: " + message);
-
-                String response = tcpClient.runClient(message);
-
-                if (response != null ){
-                    int sum = add(response);
-                    sendPacket(sum, receivePacket);
-                }
-
-            } catch (IOException ioException){
-                System.out.println("IOExcepton" );
-                ioException.printStackTrace();
+//                if (response != null ){
+//                    int sum = add(response);
+//                    sendPacket(sum, receivePacket);
+//                }
             }
-
+        }catch (IOException | InterruptedException e) {
+            e.printStackTrace();
+            Thread.currentThread().interrupt();
+        }
     }
 
     //sending packet to UDP client
     private void sendPacket (int sum, DatagramPacket packetReceived) {
-
 
         if (sum != 0) {
             try {

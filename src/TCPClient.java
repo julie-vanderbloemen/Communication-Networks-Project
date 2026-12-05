@@ -1,4 +1,3 @@
-import java.io.EOFException;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
@@ -7,62 +6,51 @@ import java.net.DatagramSocket;
 import java.net.InetAddress;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+import java.util.concurrent.BlockingQueue;
 
-public class TCPClient {
+public class TCPClient implements Runnable{
     private String ipAddress;
     private Socket client;
     private int udpPort = 12000;
     private int tcpPort = 12001;
     private ObjectOutputStream output;
     private ObjectInputStream input;
+    private BlockingQueue<DatagramPacket> queue;
+    private DatagramSocket udpSocket;
 
 
-    public TCPClient(String host) {
+    public TCPClient(String host, BlockingQueue<DatagramPacket> queue, DatagramSocket udpSocket) {
         ipAddress = host;
+        this.queue = queue;
+        this.udpSocket = udpSocket;
     }
 
-    public String runClient(String message) {
+    @Override
+    public void run() {
         try {
-            connectToServer();
-            getStreams();
+            System.out.println("Attempting connection");
+            client = new Socket(ipAddress, tcpPort);
+            System.out.println("connected to: " + client.getInetAddress());
+
+            output = new ObjectOutputStream(client.getOutputStream());
+            output.flush();
+            input = new ObjectInputStream(client.getInputStream());
+            System.out.println("got I/O streams");
 
             while (true) {
+                DatagramPacket message = queue.take();
                 processConnection(message);
             }
+
+        }catch (IOException | InterruptedException e) {
+            e.printStackTrace();
+            Thread.currentThread().interrupt();
         }
-        catch (EOFException eofException) {
-            System.out.println("Client terminated connection");
-        }
-        catch (IOException ioException){
-            ioException.printStackTrace();
-        }
-        finally
-        {
-            closeConnection();
-        }
-
-        return message;
-    }
-
-    private void connectToServer() throws IOException {
-        System.out.println("Attempting connection");
-
-        client = new Socket(InetAddress.getByName(ipAddress), tcpPort);
-
-        System.out.println("connected to: " + client.getInetAddress());
-    }
-
-    private void getStreams() throws IOException {
-        output = new ObjectOutputStream(client.getOutputStream());
-        output.flush();
-
-        input = new ObjectInputStream(client.getInputStream());
-
-        System.out.println("got I/O streams");
+        finally { closeConnection(); }
     }
 
 
-    private void processConnection(String message) throws IOException {
+    private void processConnection(DatagramPacket message) throws IOException {
 
             try{
                 output.writeObject("CLIENT>> " + message);
@@ -93,7 +81,6 @@ public class TCPClient {
                 System.out.println("unknown object type received");
             }
     }
-
 
 
     private void closeConnection() {
