@@ -2,27 +2,27 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.DatagramPacket;
-import java.net.DatagramSocket;
-import java.net.InetAddress;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+import java.util.AbstractMap;
+import java.util.Map;
 import java.util.concurrent.BlockingQueue;
 
 public class TCPClient implements Runnable{
     private String ipAddress;
-    private Socket client;
-    private int udpPort = 12000;
     private int tcpPort = 12001;
+    private Socket client;
     private ObjectOutputStream output;
     private ObjectInputStream input;
-    private BlockingQueue<DatagramPacket> queue;
-    private DatagramSocket udpSocket;
+    private BlockingQueue<DatagramPacket> requestQueue;
+    private BlockingQueue<Map.Entry<DatagramPacket, String>> responseQueue;
 
 
-    public TCPClient(String host, BlockingQueue<DatagramPacket> queue, DatagramSocket udpSocket) {
+    public TCPClient(String host, BlockingQueue<DatagramPacket> requestQueue,
+                     BlockingQueue<Map.Entry<DatagramPacket, String>> responseQueue) {
         ipAddress = host;
-        this.queue = queue;
-        this.udpSocket = udpSocket;
+        this.requestQueue = requestQueue;
+        this.responseQueue = responseQueue;
     }
 
     @Override
@@ -37,8 +37,8 @@ public class TCPClient implements Runnable{
             input = new ObjectInputStream(client.getInputStream());
             System.out.println("got I/O streams");
 
-            while (true) {
-                DatagramPacket message = queue.take();
+            while (!Thread.currentThread().isInterrupted()) {
+                DatagramPacket message = requestQueue.take();
                 processConnection(message);
             }
 
@@ -50,32 +50,23 @@ public class TCPClient implements Runnable{
     }
 
 
-    private void processConnection(DatagramPacket message) throws IOException {
+    private void processConnection(DatagramPacket message) throws IOException, InterruptedException {
+
+        String udpMessage =new String(message.getData(),
+                message.getOffset(),
+                message.getLength(),
+                StandardCharsets.UTF_8);
 
             try{
-                output.writeObject("CLIENT>> " + message);
+                output.writeObject(udpMessage);
                 output.flush();
                 System.out.println("Sent to TCP server: " + message);
 
                 String response = (String) input.readObject();
                 System.out.println("Received from TCP server: " + response);
 
+                responseQueue.put(new AbstractMap.SimpleEntry<>(message, response));
 
-                //sending response to UDP server
-                try(DatagramSocket udpSocket = new DatagramSocket()) {
-                    byte[] data = response.getBytes(StandardCharsets.UTF_8);
-
-                    DatagramPacket sendPacket = new DatagramPacket(
-                            data, data.length,
-                            InetAddress.getByName(ipAddress), udpPort
-                    );
-
-                    udpSocket.send(sendPacket);
-                    System.out.println("Forwarded to UDP server: " + response);
-
-                }catch (IOException ioException) {
-                    ioException.printStackTrace();
-                }
             }
             catch(ClassNotFoundException classNotFoundException) {
                 System.out.println("unknown object type received");
@@ -83,7 +74,7 @@ public class TCPClient implements Runnable{
     }
 
 
-    private void closeConnection() {
+    public void closeConnection() {
         System.out.println("closing connection");
         try {
             if (output != null) output.close();
