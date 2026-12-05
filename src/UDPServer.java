@@ -1,21 +1,21 @@
 import java.io.IOException;
-import java.net.DatagramPacket;
-import java.net.DatagramSocket;
-import java.net.InetAddress;
-import java.net.SocketException;
+import java.net.*;
 
 public class UDPServer {
 
     private int udpPort = 12000; //port number for connection
-    private DatagramSocket socket; // to connect to client
-    String message; //three letter message being sent over the connection
-    String ipAddress;
+    private int tcpPort;
+    private DatagramSocket udpSocket; // to connect to client
+    private Socket tcpSocket;
+    private String message; //three letter message being sent over the connection
+    private String ipAddress;
+    private TCPClient tcpClient;
 
     public UDPServer (String host) {
         //create DatagramSocket
         ipAddress = host;
         try {
-            socket = new DatagramSocket(udpPort);
+            udpSocket = new DatagramSocket(udpPort);
         }
         catch (SocketException socketException) {
             socketException.printStackTrace();
@@ -25,55 +25,56 @@ public class UDPServer {
 
     //waiting for packets
     public void waitForPackets() {
-        while(true) {
             try {
-                byte[] data = message.getBytes();
+                byte[] data = new byte [1024]; //maybe need to change byte size
                 DatagramPacket receivePacket = new DatagramPacket(data, data.length);
 
-                socket.receive(receivePacket);
+                udpSocket.receive(receivePacket);
 
-                sendPacketToUdpClient(receivePacket);
+                message = new String( receivePacket.getData(), 0, receivePacket.getLength());
+                System.out.println("UDP received: " + message);
 
+                String response = tcpClient.runClient(message);
+
+                if (response != null ){
+                    sendPacket(response, receivePacket);
+                }
             } catch (IOException ioException){
                 System.out.println("IOExcepton" );
                 ioException.printStackTrace();
             }
-        }
-    }
-
-    private void sendPacketToUdpClient (DatagramPacket packetReceived) {
-        try
-        {
-
-            byte[] data = message.getBytes();
-
-            //creating packet to send
-            DatagramPacket sendPacket = DatagramPacket(
-                    data, data.length,
-                    InetAddress.getByName(), udpPort);
-
-            //sending packet
-            socket.send(sendPacket);
-            System.out.println("packet sent to udp client: " + message); //for debugging
-        }
-             catch (IOException ioException) {
-                 System.out.println("ioException");
-             }
 
     }
 
-    private void sentPacketToTcpClient() {
+    //sending packet to UDP client
+    private void sendPacket (String response, DatagramPacket packetReceived) {
 
+        int sum = add(packetReceived.getData());
+
+        if (sum != 0) {
+            try {
+                byte[] data = response.getBytes();
+
+                //creating packet to send
+                DatagramPacket sendPacket = new DatagramPacket(data, data.length, InetAddress.getByName(ipAddress), udpPort);
+
+                //sending packet
+                udpSocket.send(sendPacket);
+                System.out.println("packet sent to udp client: " + message); //for debugging
+            } catch (IOException ioException) {
+                System.out.println("ioException");
+            }
+        }
     }
 
     //once numbers received from tcp client, add up values
-    private int add(int[] values) {
-        int i = values.length;
+    private int add(byte[] values) {
         int sum = 0;
 
-        for (i, i < 0, i++){
+        for (int i = 0; i < values.length; i++){
             sum += values[i];
         }
+        return sum;
     }
 
 
@@ -81,10 +82,10 @@ public class UDPServer {
         return message;
     }
 
-
-    //if value != 0
-        // send value back to UDP client
-    //else
-        //do nothing
+    public void close() {
+        if(udpSocket != null ) {
+            udpSocket.close();
+        }
+    }
 
 }
