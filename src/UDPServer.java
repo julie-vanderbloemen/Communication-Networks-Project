@@ -3,19 +3,22 @@ import java.net.*;
 
 public class UDPServer {
 
-    private int udpPort = 12000; //port number for connection
-    private int tcpPort;
+    private final int UDP_PORT = 12000; //port number for connection
     private DatagramSocket udpSocket; // to connect to client
-    private Socket tcpSocket;
     private String message; //three letter message being sent over the connection
-    private String ipAddress;
+    private final String IP_ADDRESS;
     private TCPClient tcpClient;
 
     public UDPServer (String host) {
         //create DatagramSocket
-        ipAddress = host;
+        IP_ADDRESS = host;
+
         try {
-            udpSocket = new DatagramSocket(udpPort);
+            udpSocket = new DatagramSocket(UDP_PORT);
+            System.out.println("UDP Server started with port: " + UDP_PORT);
+
+            tcpClient = new TCPClient(IP_ADDRESS);
+            tcpClient.runClient(message);
         }
         catch (SocketException socketException) {
             socketException.printStackTrace();
@@ -37,8 +40,10 @@ public class UDPServer {
                 String response = tcpClient.runClient(message);
 
                 if (response != null ){
-                    sendPacket(response, receivePacket);
+                    int sum = add(response);
+                    sendPacket(sum, receivePacket);
                 }
+
             } catch (IOException ioException){
                 System.out.println("IOExcepton" );
                 ioException.printStackTrace();
@@ -47,20 +52,23 @@ public class UDPServer {
     }
 
     //sending packet to UDP client
-    private void sendPacket (String response, DatagramPacket packetReceived) {
+    private void sendPacket (int sum, DatagramPacket packetReceived) {
 
-        int sum = add(packetReceived.getData());
 
         if (sum != 0) {
             try {
-                byte[] data = response.getBytes();
+                byte[] data = String.valueOf(sum).getBytes();
 
                 //creating packet to send
-                DatagramPacket sendPacket = new DatagramPacket(data, data.length, InetAddress.getByName(ipAddress), udpPort);
+                DatagramPacket sendPacket = new DatagramPacket(
+                        data, data.length,
+                        packetReceived.getAddress(), packetReceived.getPort()
+                );
 
                 //sending packet
                 udpSocket.send(sendPacket);
                 System.out.println("packet sent to udp client: " + message); //for debugging
+
             } catch (IOException ioException) {
                 System.out.println("ioException");
             }
@@ -68,19 +76,18 @@ public class UDPServer {
     }
 
     //once numbers received from tcp client, add up values
-    private int add(byte[] values) {
+    private int add(String response) {
         int sum = 0;
 
-        for (int i = 0; i < values.length; i++){
-            sum += values[i];
+        String[] numbers = response.trim().split("\\s+");
+
+        for (String number : numbers){
+            sum += Integer.parseInt(number);
         }
+
         return sum;
     }
 
-
-    public String getMessage () {
-        return message;
-    }
 
     public void close() {
         if(udpSocket != null ) {

@@ -2,29 +2,33 @@ import java.io.EOFException;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
+import java.net.DatagramPacket;
+import java.net.DatagramSocket;
 import java.net.InetAddress;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 
 public class TCPClient {
     private String ipAddress;
-    private byte[] data;
     private Socket client;
-    private int port = 12000;
+    private int udpPort = 12000;
+    private int tcpPort = 12001;
     private ObjectOutputStream output;
     private ObjectInputStream input;
-    private String message;
+
 
     public TCPClient(String host) {
         ipAddress = host;
-        sendData(getData());
     }
 
-    public void runClient() {
+    public String runClient(String message) {
         try {
             connectToServer();
             getStreams();
-            processConnection();
+
+            while (true) {
+                processConnection(message);
+            }
         }
         catch (EOFException eofException) {
             System.out.println("Client terminated connection");
@@ -36,12 +40,14 @@ public class TCPClient {
         {
             closeConnection();
         }
+
+        return message;
     }
 
     private void connectToServer() throws IOException {
         System.out.println("Attempting connection");
 
-        client = new Socket(InetAddress.getByAddress(byte[] data), port);
+        client = new Socket(InetAddress.getByName(ipAddress), tcpPort);
 
         System.out.println("connected to: " + client.getInetAddress());
     }
@@ -56,57 +62,52 @@ public class TCPClient {
     }
 
 
+    private void processConnection(String message) throws IOException {
+
+            try{
+                output.writeObject("CLIENT>> " + message);
+                output.flush();
+                System.out.println("Sent to TCP server: " + message);
+
+                String response = (String) input.readObject();
+                System.out.println("Received from TCP server: " + response);
+
+
+                //sending response to UDP server
+                try(DatagramSocket udpSocket = new DatagramSocket()) {
+                    byte[] data = response.getBytes(StandardCharsets.UTF_8);
+
+                    DatagramPacket sendPacket = new DatagramPacket(
+                            data, data.length,
+                            InetAddress.getByName(ipAddress), udpPort
+                    );
+
+                    udpSocket.send(sendPacket);
+                    System.out.println("Forwarded to UDP server: " + response);
+
+                }catch (IOException ioException) {
+                    ioException.printStackTrace();
+                }
+            }
+            catch(ClassNotFoundException classNotFoundException) {
+                System.out.println("unknown object type received");
+            }
+    }
+
+
 
     private void closeConnection() {
         System.out.println("closing connection");
         try {
-            output.close();
-            input.close();
-            client.close();
+            if (output != null) output.close();
+            if (input != null) input.close();
+            if (client != null) client.close();
+
+            System.out.println("TCP connection has closed");
+
         } catch (IOException ioException){
             ioException.printStackTrace();
         }
     }
-
-    private void processConnection() throws IOException {
-        do {
-           // try{
-                //reading bytes sent, converting to string so they can by read by user
-                data = input.readAllBytes();
-                message = new String (data, StandardCharsets.UTF_8);
-
-                System.out.println(message);
-           // }
-            //catch(ClassNotFoundException classNotFoundException) {
-            //    System.out.println("unknown object type received");
-            //}
-
-        }
-        while (!message.equals("SERVER>> TERMIATE"));
-    }
-    //sends 3 letter message to tcp server
-    //OR
-    //sends 3 letter message to udp server
-    private void sendData(byte data) {
-
-        //sending message to tcp server
-        try{
-            output.writeObject ("CLIENT>>> " + message);
-            output.flush();
-            System.out.println("CLIENT>>> " + message);
-        }
-        catch (IOException ioException) {
-            System.out.println("error writing object");
-        }
-
-
-        //sending message to udp server
-        //
-        //
-        //
-    }
-
-
-    public byte getData() { return data; }
 
 }

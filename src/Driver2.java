@@ -11,8 +11,8 @@ public class Driver2 {
 
         UDPServer udpServer = new UDPServer(host);
         udpServer.waitForPackets(); //runs UDP server
+        udpServer.close();
 
-        TCPClient tcpClient = new TCPClient(host);
-
+        //TCP client created in UDP server class
     }
 }
