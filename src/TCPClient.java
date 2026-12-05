@@ -45,13 +45,13 @@ public class TCPClient implements Runnable{
         }catch (IOException | InterruptedException e) {
             e.printStackTrace();
             Thread.currentThread().interrupt();
+            System.out.println("tcp input and/or output streams failed");
         }
         finally { closeConnection(); }
     }
 
 
     private void processConnection(DatagramPacket message) throws IOException, InterruptedException {
-
         String udpMessage =new String(message.getData(),
                 message.getOffset(),
                 message.getLength(),
@@ -85,7 +85,7 @@ public class TCPClient implements Runnable{
 
         } catch (IOException ioException){
             ioException.printStackTrace();
+            System.out.println("closing tcp client failed");
         }
     }
-
 }

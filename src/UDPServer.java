@@ -7,7 +7,7 @@ import java.util.concurrent.BlockingQueue;
 public class UDPServer implements Runnable {
 
     private final int UDP_PORT = 12000; //port number for connection
-    private DatagramSocket udpSocket; // to connect to client
+    private final DatagramSocket UDP_SOCKET; // to connect to client
     private BlockingQueue<DatagramPacket> requestQueue;
     private BlockingQueue<Map.Entry<DatagramPacket, String>> responseQueue;
 
@@ -18,7 +18,7 @@ public class UDPServer implements Runnable {
         this.responseQueue = responseQueue;
 
         try {
-            udpSocket = new DatagramSocket(UDP_PORT);
+            UDP_SOCKET = new DatagramSocket(UDP_PORT); //establishing udp socket to listen for client
             System.out.println("UDP Server started with port: " + UDP_PORT);
         }
         catch (SocketException e) {
@@ -28,41 +28,45 @@ public class UDPServer implements Runnable {
         }
     }
 
-    public DatagramSocket getUdpSocket() {
-        return udpSocket;
-    }
 
     @Override
     public void run() {
         try {
-            while(!udpSocket.isClosed()) {
-                byte[] data = new byte [1024]; //maybe need to change byte size
-                DatagramPacket receivePacket = new DatagramPacket(data, data.length);
+            while(!UDP_SOCKET.isClosed()) {
+                byte[] buffer = new byte [32]; //maybe need to change byte size
+                DatagramPacket receivePacket = new DatagramPacket(buffer, buffer.length);
 
-                udpSocket.receive(receivePacket);
+                UDP_SOCKET.receive(receivePacket); // takes packet received and adds it to the queue
                 requestQueue.put(receivePacket);
+                System.out.println("Successful retrieval and putting of packet into request queue");
             }
 
         }catch (IOException | InterruptedException e) {
             e.printStackTrace();
             Thread.currentThread().interrupt();
+            System.out.println("UDP server socket failed");
         }
     }
 
-    //sending to TCPClient
+    //retrieved from TCPClient, executed from thread in driver
     public void sendResponses() {
         try {
             Map.Entry<DatagramPacket, String> response = responseQueue.take();
-            DatagramPacket packet = response.getKey();
 
+            DatagramPacket packet = response.getKey();
             String responseTCP = response.getValue();
+
             int sum = add(responseTCP);
             sendPacketSum(sum,packet);
+            System.out.println("Successful sum calculated, and sent to udp client");
 
         }catch(InterruptedException e) {
             Thread.currentThread().interrupt();
+            System.out.println("sending to TCP client failed");
         }catch(NumberFormatException e) {
             System.out.println("Invalid numbers");
+            System.out.println("sending to TCP client failed");
+
         }
     }
 
@@ -72,6 +76,7 @@ public class UDPServer implements Runnable {
 
         if (sum != 0) {
             try {
+                System.out.println("Attempting to send sum from udp server to udp client");
                 byte[] data = String.valueOf(sum).getBytes(StandardCharsets.UTF_8);
 
                 //creating packet to send
@@ -81,11 +86,11 @@ public class UDPServer implements Runnable {
                 );
 
                 //sending packet
-                udpSocket.send(sendPacket);
-                System.out.println("packet sent to udp client: " + sum); //for debugging
+                UDP_SOCKET.send(sendPacket);
+                System.out.println("packet sent to udp client with the sum: " + sum); //for debugging
 
             } catch (IOException ioException) {
-                System.out.println("ioException");
+                System.out.println("ioException, failed send of sum to udp client");
             }
         }
     }
@@ -105,8 +110,8 @@ public class UDPServer implements Runnable {
 
 
     public void close() {
-        if(udpSocket != null ) {
-            udpSocket.close();
+        if(UDP_SOCKET != null ) {
+            UDP_SOCKET.close();
         }
     }
 
