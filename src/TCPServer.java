@@ -6,7 +6,6 @@ import java.net.Socket;
 
 public class TCPServer implements Runnable{
     private final int TCP_PORT = 23645;
-    private final int DELAY = 1000;
     private ObjectInputStream input;
     private ObjectOutputStream output;
     private Socket connection;
@@ -22,50 +21,43 @@ public class TCPServer implements Runnable{
         try (ServerSocket server = new ServerSocket(TCP_PORT, 100))
         {
             System.out.println("start TCP Server run");
-            server.setSoTimeout(DELAY);
+
+            connection = server.accept(); // wait for a connection for DELAY ms
+            System.out.println("Handshake complete.");
+
+            // set up input & output stream for objects
+            output = new ObjectOutputStream(connection.getOutputStream());
+            output.flush(); // flush output buffer to send header information
+            input = new ObjectInputStream(connection.getInputStream());
+
             while (!found) {
+                String inputMessage;
                 try
                 {
-                    connection = server.accept(); // wait for a connection for DELAY ms
-                    System.out.println("Handshake complete.");
-
-                    // set up input & output stream for objects
-                    output = new ObjectOutputStream(connection.getOutputStream());
-                    output.flush(); // flush output buffer to send header information
-                    input = new ObjectInputStream(connection.getInputStream());
-
-                    String inputMessage;
-                    do // process messages sent from client
-                    {
-                        try
-                        {
-                            inputMessage = (String) input.readObject(); // read new message
-                            System.out.println("Message read.");
-                        }
-                        catch (ClassNotFoundException e) //input not a string
-                        {
-                            System.out.println("Message not read.");
-                            inputMessage = ""; //ensure loops
-                        }
-                    } while (inputMessage.isEmpty());
-
-                    // process connection
-                    try // send object to client
-                    {
-                        output.writeObject(validateAndCompute(inputMessage));
-                        output.flush(); // flush output to client
-                    } catch (Exception e) {
-                        System.err.println("Could not send TCP message to client");
-                    }
-                } catch (IOException e) {
-                    System.err.println("Could not send receive TCP message from client");
+                    inputMessage = (String) input.readObject(); // read new message
+                    System.out.println("Message read.");
                 }
+                catch (ClassNotFoundException e) //input not a string
+                {
+                    System.out.println("Message not read.");
+                    inputMessage = ""; //ensure loops
+                }
+                // send message
+                output.writeObject(validateAndCompute(inputMessage));
+                output.flush(); // flush output to client
             }
         }
         catch (IOException e) {
             System.err.println("Could not create TCP Server socket");
+            try {
+                if (connection != null)
+                    connection.close();
+            }
+            catch (IOException closeE)
+            {
+                System.err.println("Socket failed to close.");
+            }
         }
-
     }
 
     public void foundResultAndClose()
