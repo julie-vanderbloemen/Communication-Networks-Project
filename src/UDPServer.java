@@ -6,7 +6,7 @@ import java.util.concurrent.BlockingQueue;
 
 public class UDPServer implements Runnable {
 
-    private final int UDP_PORT = 12000; //port number for connection
+    private final int UDP_PORT = 23644; //port number for connection
     private final DatagramSocket UDP_SOCKET; // to connect to client
     private BlockingQueue<DatagramPacket> requestQueue;
     private BlockingQueue<Map.Entry<DatagramPacket, String>> responseQueue;
@@ -29,15 +29,47 @@ public class UDPServer implements Runnable {
         }
     }
 
-
+//    @Override
+//    public void run() {
+//        try {
+//            System.out.println("UDP Server started");
+//            System.out.println("Listening on: " + UDP_SOCKET.getLocalSocketAddress());
+//
+//            while (!UDP_SOCKET.isClosed()) {
+//                byte[] buffer = new byte[1024];
+//
+//                DatagramPacket receivePacket =
+//                        new DatagramPacket(buffer, buffer.length);
+//
+//                System.out.println("Waiting for UDP packet...");
+//
+//                UDP_SOCKET.receive(receivePacket);
+//
+//                System.out.println("PACKET RECEIVED!");
+//                System.out.println("Source IP: " + receivePacket.getAddress());
+//                System.out.println("Source port: " + receivePacket.getPort());
+//                System.out.println("Data: " + new String(receivePacket.getData(), 0, receivePacket.getLength()));
+//            }
+//
+//        } catch (IOException e) {
+//            e.printStackTrace();
+//        }
+//    }
     @Override
     public void run() {
         try {
+            System.out.println("trying to run udp server run method");
+
             while(!UDP_SOCKET.isClosed()) {
+                System.out.println("while udp socket is open try sending and receiving data");
+
                 byte[] buffer = new byte [32]; //maybe need to change byte size
                 DatagramPacket receivePacket = new DatagramPacket(buffer, buffer.length);
+                System.out.println("datagram packet 'receivePacket' created");
 
                 UDP_SOCKET.receive(receivePacket); // takes packet received and adds it to the queue
+                System.out.println("data received through udp socket");
+
                 requestQueue.put(receivePacket);
                 System.out.println("Successful retrieval and putting of packet into request queue");
             }
