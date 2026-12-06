@@ -29,32 +29,12 @@ public class UDPServer implements Runnable {
         }
     }
 
-//    @Override
-//    public void run() {
-//        try {
-//            System.out.println("UDP Server started");
-//            System.out.println("Listening on: " + UDP_SOCKET.getLocalSocketAddress());
-//
-//            while (!UDP_SOCKET.isClosed()) {
-//                byte[] buffer = new byte[1024];
-//
-//                DatagramPacket receivePacket =
-//                        new DatagramPacket(buffer, buffer.length);
-//
-//                System.out.println("Waiting for UDP packet...");
-//
-//                UDP_SOCKET.receive(receivePacket);
-//
+
 //                System.out.println("PACKET RECEIVED!");
 //                System.out.println("Source IP: " + receivePacket.getAddress());
 //                System.out.println("Source port: " + receivePacket.getPort());
 //                System.out.println("Data: " + new String(receivePacket.getData(), 0, receivePacket.getLength()));
-//            }
-//
-//        } catch (IOException e) {
-//            e.printStackTrace();
-//        }
-//    }
+
     @Override
     public void run() {
         try {
@@ -68,7 +48,8 @@ public class UDPServer implements Runnable {
                 System.out.println("datagram packet 'receivePacket' created");
 
                 UDP_SOCKET.receive(receivePacket); // takes packet received and adds it to the queue
-                System.out.println("data received through udp socket");
+                System.out.println("Data: " + new String(receivePacket.getData(), 0, receivePacket.getLength()));
+
 
                 requestQueue.put(receivePacket);
                 System.out.println("Successful retrieval and putting of packet into request queue");
@@ -83,23 +64,26 @@ public class UDPServer implements Runnable {
 
     //retrieved from TCPClient, executed from thread in driver
     public void sendResponses() {
-        try {
-            Map.Entry<DatagramPacket, String> response = responseQueue.take();
+        while (!UDP_SOCKET.isClosed()) {
+            try {
 
-            DatagramPacket packet = response.getKey();
-            String responseTCP = response.getValue();
+                Map.Entry<DatagramPacket, String> response = responseQueue.take();
 
-            int sum = add(responseTCP);
-            sendPacketSum(sum,packet);
-            System.out.println("Successful sum calculated, and sent to udp client");
+                DatagramPacket packet = response.getKey();
+                String responseTCP = response.getValue();
 
-        }catch(InterruptedException e) {
-            Thread.currentThread().interrupt();
-            System.out.println("sending to TCP client failed");
-        }catch(NumberFormatException e) {
-            System.out.println("Invalid numbers");
-            System.out.println("sending to TCP client failed");
+                int sum = add(responseTCP);
+                sendPacketSum(sum, packet);
+                System.out.println("Successful sum calculated, and sent to udp client");
 
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                System.out.println("sending to TCP client failed");
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid numbers");
+                System.out.println("sending to TCP client failed");
+
+            }
         }
     }
 
@@ -132,7 +116,7 @@ public class UDPServer implements Runnable {
     private int add(String response) {
         int sum = 0;
 
-        String[] numbers = response.trim().split("\\s+");
+        String[] numbers = response.trim().split(",");
 
         for (String number : numbers){
             sum += Integer.parseInt(number);

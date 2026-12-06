@@ -40,9 +40,9 @@ public class Driver2 {
         executorService.execute(udpServer); // receives udp packets
         System.out.println("udp server thread executed");
 
-//        executorService.execute(udpServer::sendResponses); // sends udp responses
-//        System.out.println("udp server send responses thread executed");
-//
+        executorService.execute(udpServer::sendResponses); // sends udp responses
+        System.out.println("udp server send responses thread executed");
+
 //        executorService.execute(tcpClient); // connection between udp and tcp client
 //        System.out.println("tcp client thread executed");
 
