@@ -14,7 +14,8 @@ public class Driver2 {
         }
         else {
             //host = "192.168.4.91"; //Josephine's ip address 12/3 at apartment
-            host = "172.17.74.175"; //Josephine's ip address 12/6 at SC
+            //host = "172.17.74.175"; //Josephine's ip address 12/6 at SC
+            host = "172.17.1.93";
         }
 
         //threading queues

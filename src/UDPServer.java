@@ -22,6 +22,7 @@ public class UDPServer implements Runnable {
             System.out.println("UDP Server started with port: " + UDP_PORT);
         }
         catch (SocketException e) {
+            System.out.println("failed to create/access udp socket");
             e.printStackTrace();
             System.exit(1);
             throw new RuntimeException(e);

@@ -11,7 +11,7 @@ import java.util.concurrent.BlockingQueue;
 public class TCPClient implements Runnable{
     private String ipAddress;
     private int tcpPort = 12001;
-    private Socket client;
+    private Socket server;
     private ObjectOutputStream output;
     private ObjectInputStream input;
     private BlockingQueue<DatagramPacket> requestQueue;
@@ -28,13 +28,13 @@ public class TCPClient implements Runnable{
     @Override
     public void run() {
         try {
-            System.out.println("Attempting connection");
-            client = new Socket(ipAddress, tcpPort);
-            System.out.println("connected to: " + client.getInetAddress());
+            System.out.println("Attempting TCP connection");
+            server = new Socket(ipAddress, tcpPort);
+            System.out.println("connected to: " + server.getInetAddress());
 
-            output = new ObjectOutputStream(client.getOutputStream());
+            output = new ObjectOutputStream(server.getOutputStream());
             output.flush();
-            input = new ObjectInputStream(client.getInputStream());
+            input = new ObjectInputStream(server.getInputStream());
             System.out.println("got I/O streams");
 
             while (!Thread.currentThread().isInterrupted()) {
@@ -80,7 +80,7 @@ public class TCPClient implements Runnable{
         try {
             if (output != null) output.close();
             if (input != null) input.close();
-            if (client != null) client.close();
+            if (server != null) server.close();
 
             System.out.println("TCP connection has closed");
 
