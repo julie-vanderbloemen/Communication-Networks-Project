@@ -3,6 +3,7 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.net.SocketTimeoutException;
 
 public class TCPServer implements Runnable{
     private final int TCP_PORT = 23645;
@@ -47,8 +48,11 @@ public class TCPServer implements Runnable{
                 output.flush(); // flush output to client
             }
         }
+        catch (SocketTimeoutException e){
+            System.err.println("No connection found for TCP Server");
+        }
         catch (IOException e) {
-            System.err.println("Could not create TCP Server socket");
+            System.err.println("Could not read or write from TCP Server socket");
             try {
                 if (connection != null)
                     connection.close();

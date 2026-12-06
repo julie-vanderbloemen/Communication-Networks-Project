@@ -4,7 +4,7 @@ import java.util.Random;
 import java.util.concurrent.Callable;
 
 public class UDPClient implements Callable <Integer> {
-    private final int UDP_PORT = 23644;
+    private final int UDP_PORT = 23643;
     private final int DELAY = 1000;
     private final String serverIP;
 

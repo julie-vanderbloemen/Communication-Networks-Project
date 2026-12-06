@@ -3,6 +3,9 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
+/**
+ * Must start Driver1 before Driver2
+ */
 public class Driver1 {
     public static void main(String[] args) {
         String host; //client and server need to be built out of if statement
@@ -21,7 +24,7 @@ public class Driver1 {
         Future<Integer> result = executorService.submit(udpClient);
         try{
             System.out.println("Start get");
-            System.out.print(result.get()); //display results
+            System.out.println(result.get()); //display results
             //could throw InterruptedException or
             tcpServer.foundResultAndClose(); //stop loop in tcp thread
         } catch (ExecutionException | InterruptedException e) {
