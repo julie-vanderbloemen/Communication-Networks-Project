@@ -9,7 +9,6 @@ public class TCPServer implements Runnable{
     private final int DELAY = 100;
     private ObjectInputStream input;
     private ObjectOutputStream output;
-    private Socket connection;
     private volatile boolean found;
 
     public TCPServer()
@@ -23,10 +22,8 @@ public class TCPServer implements Runnable{
         {
             server.setSoTimeout(DELAY);
             while (!found) {
-                try
+                try (Socket connection = server.accept()) // wait for a connection for DELAY ms
                 {
-                    connection = server.accept();  // wait for a connection for DELAY ms
-
                     // set up input & output stream for objects
                     output = new ObjectOutputStream(connection.getOutputStream());
                     output.flush(); // flush output buffer to send header information
@@ -53,7 +50,6 @@ public class TCPServer implements Runnable{
                     } catch (Exception e) {
                         System.err.println("Could not send TCP message to client");
                     }
-
                 } catch (IOException e) {
                     System.err.println("Could not send receive TCP message from client");
                     found = false;
@@ -63,7 +59,6 @@ public class TCPServer implements Runnable{
                     try {
                         output.close(); // close output stream
                         input.close(); // close input stream
-                        connection.close(); // close socket
                     } catch (IOException e) {
                         System.err.println("Could not close TCP Server connection");
                     }

@@ -9,8 +9,7 @@ public class Driver1 {
         if (args.length != 0) {
             host = args[0];
         } else {
-            //Julie's 11/30 IP address
-            host= "192.168.4.61";
+            host = "localhost";
         }
 
         UDPClient udpClient = new UDPClient(host);
