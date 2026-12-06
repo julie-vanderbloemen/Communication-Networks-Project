@@ -12,7 +12,7 @@ public class Driver1 {
         if (args.length != 0) {
             host = args[0];
         } else {
-            host = "172.17.74.175"; //Josephine's IP address 12/6 hotspot
+            host = "172.17.74.175"; //Josephine's IP address 12/6
         }
 
         UDPClient udpClient = new UDPClient(host);

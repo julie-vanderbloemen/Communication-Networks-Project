@@ -5,7 +5,7 @@ import java.util.concurrent.Callable;
 
 public class UDPClient implements Callable <Integer> {
     private final int UDP_PORT = 23643;
-    private final int DELAY = 1000;
+    private final int DELAY = 5000;
     private final String serverIP;
 
     public UDPClient(String host)
@@ -25,14 +25,15 @@ public class UDPClient implements Callable <Integer> {
                 DatagramPacket packet = new DatagramPacket(data, data.length, InetAddress.getByName(serverIP), UDP_PORT);
 
                 socket.send(packet);
-                System.out.println("UDP Client sent packet");
+                //System.out.println("UDP Client sent packet");
 
                 byte[] buffer = new byte[32];
                 DatagramPacket reply = new DatagramPacket(buffer, buffer.length);
                 try {
-                    System.out.println("UDP Client wait for reply");
+                    //System.out.println("UDP Client wait for reply");
                     socket.receive(reply);  // if no reply found throws SocketTimeoutException
                     if (reply.getLength() > 0) { //ignore empty replies
+                        System.out.println("UDP Server replied.");
                         return Integer.parseInt(new String(reply.getData(), 0, reply.getLength()).trim()); //done
                     }
                 }
