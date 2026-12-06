@@ -10,7 +10,7 @@ import java.util.concurrent.BlockingQueue;
 
 public class TCPClient implements Runnable{
     private String ipAddress;
-    private int tcpPort = 12001;
+    private int tcpPort = 23645;
     private Socket server;
     private ObjectOutputStream output;
     private ObjectInputStream input;
@@ -23,6 +23,8 @@ public class TCPClient implements Runnable{
         ipAddress = host;
         this.requestQueue = requestQueue;
         this.responseQueue = responseQueue;
+
+        System.out.println("tcp client constructor works");
     }
 
     @Override
