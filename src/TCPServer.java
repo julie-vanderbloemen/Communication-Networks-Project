@@ -5,10 +5,11 @@ import java.net.ServerSocket;
 import java.net.Socket;
 
 public class TCPServer implements Runnable{
-    private final int TCP_PORT = 12001;
+    private final int TCP_PORT = 23645;
     private final int DELAY = 1000;
     private ObjectInputStream input;
     private ObjectOutputStream output;
+    private Socket connection;
     private volatile boolean found;
 
     public TCPServer()
@@ -23,8 +24,11 @@ public class TCPServer implements Runnable{
             System.out.println("start TCP Server run");
             server.setSoTimeout(DELAY);
             while (!found) {
-                try (Socket connection = server.accept()) // wait for a connection for DELAY ms
+                try
                 {
+                    connection = server.accept(); // wait for a connection for DELAY ms
+                    System.out.println("Handshake complete.");
+
                     // set up input & output stream for objects
                     output = new ObjectOutputStream(connection.getOutputStream());
                     output.flush(); // flush output buffer to send header information
@@ -55,17 +59,6 @@ public class TCPServer implements Runnable{
                     }
                 } catch (IOException e) {
                     System.err.println("Could not send receive TCP message from client");
-                    found = false;
-                }
-                finally {
-                    //  close connection
-                    try {
-                        output.close(); // close output stream
-                        input.close(); // close input stream
-                    } catch (Exception e) {
-                        System.err.println("Could not close TCP Server connection");
-                    }
-
                 }
             }
         }
@@ -75,9 +68,18 @@ public class TCPServer implements Runnable{
 
     }
 
-    public void foundResult()
+    public void foundResultAndClose()
     {
         found = true;
+
+        //  close connection
+        try {
+            output.close();
+            input.close();
+            connection.close();
+        } catch (Exception e) {
+            System.err.println("Could not close TCP Server connection");
+        }
     }
 
     private String validateAndCompute(String letters)

@@ -5,7 +5,7 @@ import java.util.Random;
 import java.util.concurrent.Callable;
 
 public class UDPClient implements Callable <Integer> {
-    private final int UDP_PORT = 12000;
+    private final int UDP_PORT = 23644;
     private final int DELAY = 1000;
     private final String serverIP;
 
@@ -15,7 +15,7 @@ public class UDPClient implements Callable <Integer> {
     }
 
     public Integer call() {
-        System.out.println("UDP Client called");
+        System.out.println("UDP Client called to " + serverIP);
         try (DatagramSocket socket = new DatagramSocket(UDP_PORT)){
             socket.setSoTimeout(DELAY);
 

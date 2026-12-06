@@ -9,7 +9,7 @@ public class Driver1 {
         if (args.length != 0) {
             host = args[0];
         } else {
-            host = "localhost";
+            host = "172.17.74.175"; //Josephine's IP address 12/6 hotspot
         }
 
         UDPClient udpClient = new UDPClient(host);
@@ -23,7 +23,7 @@ public class Driver1 {
             System.out.println("Start get");
             System.out.print(result.get()); //display results
             //could throw InterruptedException or
-            tcpServer.foundResult(); //stop loop in tcp thread
+            tcpServer.foundResultAndClose(); //stop loop in tcp thread
         } catch (ExecutionException | InterruptedException e) {
             System.err.println("Could not receive results from UDP client");
         } finally {
