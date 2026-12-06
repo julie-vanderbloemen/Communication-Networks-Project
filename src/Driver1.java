@@ -9,8 +9,7 @@ public class Driver1 {
         if (args.length != 0) {
             host = args[0];
         } else {
-            //Julie's 11/30 IP address
-            host= "192.168.4.61";
+            host = "localhost";
         }
 
         UDPClient udpClient = new UDPClient(host);
@@ -21,6 +20,7 @@ public class Driver1 {
 
         Future<Integer> result = executorService.submit(udpClient);
         try{
+            System.out.println("Start get");
             System.out.print(result.get()); //display results
             //could throw InterruptedException or
             tcpServer.foundResult(); //stop loop in tcp thread

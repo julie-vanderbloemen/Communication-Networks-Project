@@ -15,19 +15,23 @@ public class UDPClient implements Callable <Integer> {
     }
 
     public Integer call() {
-        try (DatagramSocket socket = new DatagramSocket()){ // any free local port
+        System.out.println("UDP Client called");
+        try (DatagramSocket socket = new DatagramSocket(UDP_PORT)){
             socket.setSoTimeout(DELAY);
 
             while (true) {
-                byte[] data = random3Letters().getBytes();
-
+                String letters = random3Letters();
+                byte[] data = letters.getBytes();
+                System.out.println("Letters: "+ letters);
                 DatagramPacket packet = new DatagramPacket(data, data.length, InetAddress.getByName(serverIP), UDP_PORT);
-                // add debug here
+
                 socket.send(packet);
+                System.out.println("UDP Client sent packet");
 
                 byte[] buffer = new byte[32];
                 DatagramPacket reply = new DatagramPacket(buffer, buffer.length);
                 try {
+                    System.out.println("UDP Client wait for reply");
                     socket.receive(reply);  // if no reply found throws SocketTimeoutException
                     if (reply.getLength() >= 4) {
                         return ByteBuffer.wrap(buffer).getInt();   // done
