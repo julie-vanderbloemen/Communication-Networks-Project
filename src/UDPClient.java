@@ -1,6 +1,5 @@
 import java.io.IOException;
 import java.net.*;
-import java.nio.ByteBuffer;
 import java.util.Random;
 import java.util.concurrent.Callable;
 
@@ -33,8 +32,8 @@ public class UDPClient implements Callable <Integer> {
                 try {
                     System.out.println("UDP Client wait for reply");
                     socket.receive(reply);  // if no reply found throws SocketTimeoutException
-                    if (reply.getLength() >= 4) {
-                        return ByteBuffer.wrap(buffer).getInt();   // done
+                    if (reply.getLength() > 0) { //ignore empty replies
+                        return Integer.parseInt(new String(reply.getData(), 0, reply.getLength()).trim()); //done
                     }
                 }
                 catch (Exception e)

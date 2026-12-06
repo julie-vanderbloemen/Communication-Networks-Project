@@ -83,23 +83,25 @@ public class UDPServer implements Runnable {
 
     //retrieved from TCPClient, executed from thread in driver
     public void sendResponses() {
-        try {
-            Map.Entry<DatagramPacket, String> response = responseQueue.take();
+        while (!UDP_SOCKET.isClosed()) { //need to send multiple times cause if not valid, sends nothing
+            try {
+                Map.Entry<DatagramPacket, String> response = responseQueue.take();
 
-            DatagramPacket packet = response.getKey();
-            String responseTCP = response.getValue();
+                DatagramPacket packet = response.getKey();
+                String responseTCP = response.getValue();
 
-            int sum = add(responseTCP);
-            sendPacketSum(sum,packet);
-            System.out.println("Successful sum calculated, and sent to udp client");
+                int sum = add(responseTCP);
+                sendPacketSum(sum, packet);
+                System.out.println("Successful sum calculated, and sent to udp client");
 
-        }catch(InterruptedException e) {
-            Thread.currentThread().interrupt();
-            System.out.println("sending to TCP client failed");
-        }catch(NumberFormatException e) {
-            System.out.println("Invalid numbers");
-            System.out.println("sending to TCP client failed");
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                System.out.println("sending to TCP client failed");
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid numbers");
+                System.out.println("sending to TCP client failed");
 
+            }
         }
     }
 
@@ -132,7 +134,7 @@ public class UDPServer implements Runnable {
     private int add(String response) {
         int sum = 0;
 
-        String[] numbers = response.trim().split("\\s+");
+        String[] numbers = response.trim().split(",");
 
         for (String number : numbers){
             sum += Integer.parseInt(number);
