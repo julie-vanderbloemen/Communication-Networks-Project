@@ -48,13 +48,16 @@ public class TCPServer implements Runnable{
             } catch (SocketTimeoutException e) {
                 System.err.println("No connection found for TCP Server");
             } catch (IOException e) {
-                System.err.println("TCP connection failed");
+                if(!found) {
+                    System.err.println("TCP connection failed");
+                }
                 try {
                     if (connection != null)
                         connection.close();
                 } catch (IOException closeE) {
                     System.err.println("Socket failed to close.");
                 }
+
             }
         }
     }
