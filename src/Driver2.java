@@ -13,12 +13,14 @@ public class Driver2 {
             host = args[0];
         }
         else {
-            host = "192.168.4.91"; //Josephine's ip address 12/3 at apartment
+            //host = "192.168.4.91"; //Josephine's ip address 12/3 at apartment
+            host = "172.17.74.175"; //Josephine's ip address 12/6 at SC
         }
 
         //threading queues
         // queue with udp packets received by udp server
         BlockingQueue<DatagramPacket> requestQueue = new LinkedBlockingDeque<>();
+
         //queue for packets received by tcp server
         BlockingQueue<Map.Entry<DatagramPacket, String>> responseQueue = new LinkedBlockingDeque<>();
 

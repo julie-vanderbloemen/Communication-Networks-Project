@@ -55,22 +55,23 @@ public class TCPClient implements Runnable{
         String udpMessage =new String(message.getData(),
                 message.getOffset(),
                 message.getLength(),
-                StandardCharsets.UTF_8);
+                StandardCharsets.UTF_8
+        );
 
-            try{
-                output.writeObject(udpMessage);
-                output.flush();
-                System.out.println("Sent to TCP server: " + message);
+        try{
+            output.writeObject(udpMessage);
+            output.flush();
+            System.out.println("Sent to TCP server: " + message);
 
-                String response = (String) input.readObject();
-                System.out.println("Received from TCP server: " + response);
+            String response = (String) input.readObject();
+            System.out.println("Received from TCP server: " + response);
 
-                responseQueue.put(new AbstractMap.SimpleEntry<>(message, response));
+            responseQueue.put(new AbstractMap.SimpleEntry<>(message, response));
 
-            }
-            catch(ClassNotFoundException classNotFoundException) {
-                System.out.println("unknown object type received");
-            }
+        }
+        catch(ClassNotFoundException classNotFoundException) {
+            System.out.println("unknown object type received");
+        }
     }
 
 
