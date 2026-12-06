@@ -6,7 +6,7 @@ import java.net.Socket;
 
 public class TCPServer implements Runnable{
     private final int TCP_PORT = 12001;
-    private final int DELAY = 100;
+    private final int DELAY = 1000;
     private ObjectInputStream input;
     private ObjectOutputStream output;
     private volatile boolean found;
@@ -20,6 +20,7 @@ public class TCPServer implements Runnable{
     {
         try (ServerSocket server = new ServerSocket(TCP_PORT, 100))
         {
+            System.out.println("start TCP Server run");
             server.setSoTimeout(DELAY);
             while (!found) {
                 try (Socket connection = server.accept()) // wait for a connection for DELAY ms
@@ -35,9 +36,11 @@ public class TCPServer implements Runnable{
                         try
                         {
                             inputMessage = (String) input.readObject(); // read new message
+                            System.out.println("Message read.");
                         }
                         catch (ClassNotFoundException e) //input not a string
                         {
+                            System.out.println("Message not read.");
                             inputMessage = ""; //ensure loops
                         }
                     } while (inputMessage.isEmpty());
@@ -59,7 +62,7 @@ public class TCPServer implements Runnable{
                     try {
                         output.close(); // close output stream
                         input.close(); // close input stream
-                    } catch (IOException e) {
+                    } catch (Exception e) {
                         System.err.println("Could not close TCP Server connection");
                     }
 

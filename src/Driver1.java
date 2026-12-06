@@ -20,6 +20,7 @@ public class Driver1 {
 
         Future<Integer> result = executorService.submit(udpClient);
         try{
+            System.out.println("Start get");
             System.out.print(result.get()); //display results
             //could throw InterruptedException or
             tcpServer.foundResult(); //stop loop in tcp thread
