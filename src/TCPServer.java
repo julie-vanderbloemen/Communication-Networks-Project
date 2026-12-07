@@ -3,7 +3,6 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.ServerSocket;
 import java.net.Socket;
-import java.net.SocketTimeoutException;
 
 public class TCPServer implements Runnable{
     private final int TCP_PORT = 23645;
@@ -32,20 +31,18 @@ public class TCPServer implements Runnable{
                 input = new ObjectInputStream(connection.getInputStream());
 
                 while (!found) {
-                    String inputMessage;
                     try {
-                        inputMessage = (String) input.readObject(); // read new message
+                        String inputMessage = (String) input.readObject(); // read new message
                         System.out.println("TCP message received: "+ inputMessage);
+                        // send message
+                        String outputMessage = validateAndCompute(inputMessage);
+                        System.out.println("TCP message sending: "+outputMessage);
+                        output.writeObject(outputMessage);
+                        output.flush(); // flush output to client
                     } catch (ClassNotFoundException e) //input not a string
                     {
                         System.out.println("Message not read.");
-                        inputMessage = ""; //ensure loops
                     }
-                    // send message
-                    String outputMessage = validateAndCompute(inputMessage);
-                    System.out.println("TCP message sending: "+outputMessage);
-                    output.writeObject(outputMessage);
-                    output.flush(); // flush output to client
                 }
             } catch (IOException e) {
                 if(!found) {
