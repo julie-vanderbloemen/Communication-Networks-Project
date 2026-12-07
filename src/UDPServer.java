@@ -30,29 +30,23 @@ public class UDPServer implements Runnable {
     }
 
 
-//                System.out.println("PACKET RECEIVED!");
-//                System.out.println("Source IP: " + receivePacket.getAddress());
-//                System.out.println("Source port: " + receivePacket.getPort());
-//                System.out.println("Data: " + new String(receivePacket.getData(), 0, receivePacket.getLength()));
-
     @Override
     public void run() {
         try {
             System.out.println("trying to run udp server run method");
 
             while(!UDP_SOCKET.isClosed()) {
-                System.out.println("while udp socket is open try sending and receiving data");
 
-                byte[] buffer = new byte [32]; //maybe need to change byte size
+                byte[] buffer = new byte [32];
                 DatagramPacket receivePacket = new DatagramPacket(buffer, buffer.length);
                 System.out.println("datagram packet 'receivePacket' created");
 
                 UDP_SOCKET.receive(receivePacket); // takes packet received and adds it to the queue
-                System.out.println("Data: " + new String(receivePacket.getData(), 0, receivePacket.getLength()));
-
+                System.out.println("Message (letters): " +
+                        new String(receivePacket.getData(), 0, receivePacket.getLength()));
 
                 requestQueue.put(receivePacket);
-                System.out.println("Successful retrieval and putting of packet into request queue");
+                System.out.println("received and put packet in request queue");
             }
 
         }catch (IOException | InterruptedException e) {
@@ -74,7 +68,7 @@ public class UDPServer implements Runnable {
 
                 int sum = add(responseTCP);
                 sendPacketSum(sum, packet);
-                System.out.println("Successful sum calculated, and sent to udp client");
+
 
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
@@ -93,7 +87,6 @@ public class UDPServer implements Runnable {
 
         if (sum != 0) {
             try {
-                System.out.println("Attempting to send sum from udp server to udp client");
                 byte[] data = String.valueOf(sum).getBytes(StandardCharsets.UTF_8);
 
                 //creating packet to send
@@ -102,9 +95,8 @@ public class UDPServer implements Runnable {
                         packetReceived.getAddress(), packetReceived.getPort()
                 );
 
-                //sending packet
                 UDP_SOCKET.send(sendPacket);
-                System.out.println("packet sent to udp client with the sum: " + sum); //for debugging
+                System.out.println("Packet sent to udp client with the sum: " + sum); //for debugging
 
             } catch (IOException ioException) {
                 System.out.println("ioException, failed send of sum to udp client");

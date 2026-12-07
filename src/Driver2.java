@@ -13,14 +13,9 @@ public class Driver2 {
             host = args[0];
         }
         else {
-            //host = "192.168.4.91"; //Josephine's ip address 12/3 at apartment
-            //host = "172.17.74.175"; //Josephine's ip address 12/6 at SC
-            //host = "172.17.1.93";
-            //host = "172.20.10.2";
             host = "172.17.1.93";
         }
 
-        //threading queues
         // queue with udp packets received by udp server
         BlockingQueue<DatagramPacket> requestQueue = new LinkedBlockingDeque<>();
 
@@ -28,8 +23,6 @@ public class Driver2 {
         BlockingQueue<Map.Entry<DatagramPacket, String>> responseQueue = new LinkedBlockingDeque<>();
 
         //creating objects from udp server and tcp client
-        // both objects need the request and response queues so they know where the packets are coming from
-        // and where to send them
         UDPServer udpServer = new UDPServer(requestQueue, responseQueue);
         TCPClient tcpClient = new TCPClient(host, requestQueue, responseQueue);
         System.out.println("Both constructors for udp server and tcp client work");
@@ -37,13 +30,13 @@ public class Driver2 {
         ExecutorService executorService = Executors.newFixedThreadPool(3);
         System.out.println("thread pool created");
 
-        executorService.execute(udpServer); // receives udp packets
+        executorService.execute(udpServer);
         System.out.println("udp server thread executed");
 
-        executorService.execute(udpServer::sendResponses); // sends udp responses
+        executorService.execute(udpServer::sendResponses);
         System.out.println("udp server send responses thread executed");
 
-        executorService.execute(tcpClient); // connection between udp and tcp client
+        executorService.execute(tcpClient);
         System.out.println("tcp client thread executed");
 
 

@@ -23,8 +23,6 @@ public class TCPClient implements Runnable{
         ipAddress = host;
         this.requestQueue = requestQueue;
         this.responseQueue = responseQueue;
-
-        System.out.println("tcp client constructor works");
     }
 
     @Override
@@ -59,6 +57,8 @@ public class TCPClient implements Runnable{
                 message.getLength(),
                 StandardCharsets.UTF_8
         );
+
+        udpMessage = new StringBuilder(udpMessage).reverse().toString();
 
         try{
             output.writeObject(udpMessage);
