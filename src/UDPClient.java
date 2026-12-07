@@ -21,16 +21,14 @@ public class UDPClient implements Callable <Integer> {
             while (true) {
                 String letters = random3Letters();
                 byte[] data = letters.getBytes();
-                System.out.println("Letters: "+ letters);
                 DatagramPacket packet = new DatagramPacket(data, data.length, InetAddress.getByName(serverIP), UDP_PORT);
 
                 socket.send(packet);
-                //System.out.println("UDP Client sent packet");
+                System.out.println("UDP Client sent letters: "+letters);
 
                 byte[] buffer = new byte[32];
                 DatagramPacket reply = new DatagramPacket(buffer, buffer.length);
                 try {
-                    //System.out.println("UDP Client wait for reply");
                     socket.receive(reply);  // if no reply found throws SocketTimeoutException
                     if (reply.getLength() > 0) { //ignore empty replies
                         System.out.println("UDP Server replied.");
@@ -44,7 +42,7 @@ public class UDPClient implements Callable <Integer> {
             }
         } catch (IOException e)
         {
-            System.err.println("Could not send UDP message to server");
+            System.err.println("Could not send UDP message to server.");
         }
         //socket.close() is implied
         return 0;
