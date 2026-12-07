@@ -3,7 +3,6 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.ServerSocket;
 import java.net.Socket;
-import java.net.SocketTimeoutException;
 
 public class TCPServer implements Runnable{
     private final int TCP_PORT = 23645;
@@ -21,10 +20,10 @@ public class TCPServer implements Runnable{
     {
         while (!found) {
             try (ServerSocket server = new ServerSocket(TCP_PORT, 100)) {
-                System.out.println("start TCP Server run");
+                System.out.println("Start TCP Server run.");
 
                 connection = server.accept(); // wait for a connection for DELAY ms
-                System.out.println("Handshake complete.");
+                System.out.println("TCP Handshake complete.");
 
                 // set up input & output stream for objects
                 output = new ObjectOutputStream(connection.getOutputStream());
@@ -32,21 +31,19 @@ public class TCPServer implements Runnable{
                 input = new ObjectInputStream(connection.getInputStream());
 
                 while (!found) {
-                    String inputMessage;
                     try {
-                        inputMessage = (String) input.readObject(); // read new message
-                        System.out.println("Message read.");
+                        String inputMessage = (String) input.readObject(); // read new message
+                        System.out.println("TCP message received: "+ inputMessage);
+                        // send message
+                        String outputMessage = validateAndCompute(inputMessage);
+                        System.out.println("TCP message sending: "+outputMessage);
+                        output.writeObject(outputMessage);
+                        output.flush(); // flush output to client
                     } catch (ClassNotFoundException e) //input not a string
                     {
                         System.out.println("Message not read.");
-                        inputMessage = ""; //ensure loops
                     }
-                    // send message
-                    output.writeObject(validateAndCompute(inputMessage));
-                    output.flush(); // flush output to client
                 }
-            } catch (SocketTimeoutException e) {
-                System.err.println("No connection found for TCP Server");
             } catch (IOException e) {
                 if(!found) {
                     System.err.println("TCP connection failed");
