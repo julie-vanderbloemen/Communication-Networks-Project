@@ -13,7 +13,7 @@ public class Driver2 {
             host = args[0];
         }
         else {
-            host = "172.17.1.93";
+            host = "172.17.1.93"; //Julie's ip address 12/6
         }
 
         // queue with udp packets received by udp server

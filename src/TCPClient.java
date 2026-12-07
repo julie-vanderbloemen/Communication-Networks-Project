@@ -63,7 +63,7 @@ public class TCPClient implements Runnable{
         try{
             output.writeObject(udpMessage);
             output.flush();
-            System.out.println("Sent to TCP server: " + message);
+            System.out.println("Sent to TCP server: " + udpMessage);
 
             String response = (String) input.readObject();
             System.out.println("Received from TCP server: " + response);
